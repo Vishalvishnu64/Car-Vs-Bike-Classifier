@@ -1,0 +1,65 @@
+{
+  "test_count": 567,
+  "metrics": {
+    "accuracy": 98.94,
+    "precision": 98.92,
+    "recall": 98.96,
+    "f1_score": 98.94,
+    "binary_precision": 98.51,
+    "binary_recall": 99.25,
+    "binary_f1": 98.88
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Bike",
+      "Car"
+    ],
+    "matrix": [
+      [
+        296,
+        4
+      ],
+      [
+        2,
+        265
+      ]
+    ],
+    "structure": {
+      "actual_bike_pred_bike": 296,
+      "actual_bike_pred_car": 4,
+      "actual_car_pred_bike": 2,
+      "actual_car_pred_car": 265
+    }
+  },
+  "classification_report": {
+    "Bike": {
+      "precision": 0.9932885906040269,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9899665551839465,
+      "support": 300.0
+    },
+    "Car": {
+      "precision": 0.9851301115241635,
+      "recall": 0.9925093632958801,
+      "f1-score": 0.9888059701492538,
+      "support": 267.0
+    },
+    "accuracy": 0.9894179894179894,
+    "macro avg": {
+      "precision": 0.9892093510640951,
+      "recall": 0.9895880149812735,
+      "f1-score": 0.9893862626666001,
+      "support": 567.0
+    },
+    "weighted avg": {
+      "precision": 0.9894467671219748,
+      "recall": 0.9894179894179894,
+      "f1-score": 0.9894200363051759,
+      "support": 567.0
+    }
+  },
+  "class_names": [
+    "Bike",
+    "Car"
+  ]
+}

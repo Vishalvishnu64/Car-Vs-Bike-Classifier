@@ -1,0 +1,50 @@
+{
+  "config": {
+    "architecture": "MobileNetV2 Transfer Learning",
+    "img_size": "224",
+    "batch_size": "32",
+    "epochs": "5",
+    "learning_rate": "0.001",
+    "random_seed": "42",
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15
+  },
+  "history": {
+    "epochs": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "train_loss": [
+      0.1634,
+      0.0872,
+      0.078,
+      0.09,
+      0.0742
+    ],
+    "train_acc": [
+      94.44,
+      96.78,
+      97.35,
+      96.59,
+      97.05
+    ],
+    "val_loss": [
+      0.0475,
+      0.0472,
+      0.0421,
+      0.0386,
+      0.0413
+    ],
+    "val_acc": [
+      98.23,
+      98.06,
+      98.41,
+      98.76,
+      98.41
+    ]
+  }
+}

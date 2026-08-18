@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAR vs BIKE - AI Image Classification Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i data-lucide="layers"></i></div>
+                <div class="brand-text">
+                    <h2>AutoVision AI</h2>
+                    <span>Car vs Bike Classifier</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="dataset">
+                    <i data-lucide="database"></i>
+                    <span>Dataset</span>
+                </button>
+                <button class="nav-item" data-tab="training">
+                    <i data-lucide="cpu"></i>
+                    <span>Model Training</span>
+                </button>
+                <button class="nav-item" data-tab="evaluation">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Evaluation</span>
+                </button>
+                <button class="nav-item" data-tab="predict">
+                    <i data-lucide="scan-line"></i>
+                    <span>Predict Image</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="model-status-chip" id="model-status-chip">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking Model...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <h1 id="page-title">Dashboard Overview</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- ================= TAB 1: DASHBOARD ================= -->
+                <section class="tab-pane active" id="pane-dashboard">
+                    <div class="hero-card">
+                        <div class="hero-content">
+                            <h2>Transfer Learning Image Classification</h2>
+                            <p>MobileNetV2 Deep Learning pipeline for dynamic recognition of Car and Bike image classes with evaluation metrics and unseen test set analysis.</p>
+                            <div class="hero-stats">
+                                <div class="h-stat">
+                                    <span class="lbl">Model Architecture</span>
+                                    <span class="val" id="dash-arch">MobileNetV2</span>
+                                </div>
+                                <div class="h-stat">
+                                    <span class="lbl">Pretrained Weights</span>
+                                    <span class="val">ImageNet</span>
+                                </div>
+                                <div class="h-stat">
+                                    <span class="lbl">Split Strategy</span>
+                                    <span class="val">Stratified 70/15/15</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card glass glow-blue">
+                            <div class="m-icon"><i data-lucide="image"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Total Images</span>
+                                <h3 class="m-value" id="dash-total-img">--</h3>
+                                <span class="m-sub">Dynamic Dataset Scan</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-emerald">
+                            <div class="m-icon"><i data-lucide="check-circle"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Test Accuracy</span>
+                                <h3 class="m-value" id="dash-test-acc">--%</h3>
+                                <span class="m-sub">On Unseen Test Set</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-purple">
+                            <div class="m-icon"><i data-lucide="target"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Test F1-Score</span>
+                                <h3 class="m-value" id="dash-test-f1">--%</h3>
+                                <span class="m-sub">Macro Average</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-cyan">
+                            <div class="m-icon"><i data-lucide="layers"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Classes Detected</span>
+                                <h3 class="m-value">2 (Bike / Car)</h3>
+                                <span class="m-sub">Binary Classification</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="pie-chart"></i> Class Distribution Summary</h3>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="dash-dist-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="activity"></i> Training & Validation Accuracy</h3>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="dash-history-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 2: DATASET ================= -->
+                <section class="tab-pane" id="pane-dataset">
+                    <div class="metrics-grid">
+                        <div class="metric-card glass">
+                            <div class="m-icon icon-bike"><i data-lucide="bike"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Bike Images</span>
+                                <h3 class="m-value" id="ds-bike-count">--</h3>
+                                <span class="m-sub">Class 0</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass">
+                            <div class="m-icon icon-car"><i data-lucide="car"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Car Images</span>
+                                <h3 class="m-value" id="ds-car-count">--</h3>
+                                <span class="m-sub">Class 1</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass">
+                            <div class="m-icon"><i data-lucide="file-check"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Valid Images</span>
+                                <h3 class="m-value" id="ds-valid-count">--</h3>
+                                <span class="m-sub" id="ds-invalid-count">0 Invalid/Corrupt File(s)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="bar-chart-2"></i> Class Distribution</h3>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="dataset-bar-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="git-fork"></i> Reproducible Train/Val/Test Split</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="split-boxes">
+                                    <div class="split-box train-box">
+                                        <div class="sb-title">Training Set (70%)</div>
+                                        <div class="sb-count" id="split-train-count">--</div>
+                                        <div class="sb-sub" id="split-train-breakdown">Bike: -- | Car: --</div>
+                                    </div>
+                                    <div class="split-box val-box">
+                                        <div class="sb-title">Validation Set (15%)</div>
+                                        <div class="sb-count" id="split-val-count">--</div>
+                                        <div class="sb-sub" id="split-val-breakdown">Bike: -- | Car: --</div>
+                                    </div>
+                                    <div class="split-box test-box">
+                                        <div class="sb-title">Test Set (15%)</div>
+                                        <div class="sb-count" id="split-test-count">--</div>
+                                        <div class="sb-sub" id="split-test-breakdown">Bike: -- | Car: --</div>
+                                    </div>
+                                </div>
+                                <div class="split-note">
+                                    <i data-lucide="shield-check"></i>
+                                    <span><strong>Zero Data Leakage:</strong> Split is generated deterministically using seed 42. Test set remains completely unseen during model selection.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 3: TRAINING ================= -->
+                <section class="tab-pane" id="pane-training">
+                    <div class="grid-training">
+                        <div class="card glass config-card">
+                            <div class="card-header">
+                                <h3><i data-lucide="sliders"></i> Hyperparameter Configuration</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Model Architecture</label>
+                                        <input type="text" value="MobileNetV2 (Transfer Learning)" disabled readonly class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Input Image Size</label>
+                                        <select id="cfg-img-size" class="input-field">
+                                            <option value="224" selected>224 x 224 (Standard)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Batch Size</label>
+                                        <select id="cfg-batch-size" class="input-field">
+                                            <option value="16">16</option>
+                                            <option value="32" selected>32 (Recommended)</option>
+                                            <option value="64">64</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Epochs</label>
+                                        <select id="cfg-epochs" class="input-field">
+                                            <option value="3">3 Epochs (Fast)</option>
+                                            <option value="5" selected>5 Epochs (Recommended)</option>
+                                            <option value="10">10 Epochs (Deep)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Learning Rate</label>
+                                        <select id="cfg-lr" class="input-field">
+                                            <option value="0.001" selected>0.001 (Adam Default)</option>
+                                            <option value="0.0005">0.0005</option>
+                                            <option value="0.0001">0.0001</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Random Seed</label>
+                                        <input type="number" id="cfg-seed" value="42" class="input-field">
+                                    </div>
+                                </div>
+
+                                <div class="action-bar">
+                                    <button class="btn btn-primary btn-large" id="btn-start-train">
+                                        <i data-lucide="play"></i> Start Model Training
+                                    </button>
+                                </div>
+
+                                <div class="progress-container" id="train-progress-box" style="display: none;">
+                                    <div class="progress-header">
+                                        <span id="train-epoch-status">Training Epoch 1/5...</span>
+                                        <span id="train-pct">0%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-bar" id="train-progress-bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Training Curves -->
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="trending-up"></i> Live Training & Validation Curves</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="train-acc-chart"></canvas>
+                                </div>
+                                <div class="chart-container mt-20">
+                                    <canvas id="train-loss-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 4: EVALUATION DASHBOARD ================= -->
+                <section class="tab-pane" id="pane-evaluation">
+                    <!-- Metric Cards Row -->
+                    <div class="metrics-grid mb-24">
+                        <div class="metric-card glass glow-blue">
+                            <div class="m-icon"><i data-lucide="check-square"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Accuracy</span>
+                                <h3 class="m-value" id="eval-acc">--%</h3>
+                                <span class="m-sub">Overall Test Accuracy</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-emerald">
+                            <div class="m-icon"><i data-lucide="crosshair"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Precision</span>
+                                <h3 class="m-value" id="eval-prec">--%</h3>
+                                <span class="m-sub">Macro Average</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-purple">
+                            <div class="m-icon"><i data-lucide="rotate-ccw"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">Recall</span>
+                                <h3 class="m-value" id="eval-rec">--%</h3>
+                                <span class="m-sub">Macro Average</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass glow-cyan">
+                            <div class="m-icon"><i data-lucide="award"></i></div>
+                            <div class="m-info">
+                                <span class="m-label">F1 Score</span>
+                                <h3 class="m-value" id="eval-f1">--%</h3>
+                                <span class="m-sub">Harmonic Mean</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <!-- Confusion Matrix Heatmap -->
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="grid"></i> Test-Set Confusion Matrix Heatmap</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="cm-wrapper">
+                                    <div class="cm-title-x">Predicted Label</div>
+                                    <div class="cm-layout">
+                                        <div class="cm-title-y">Actual Label</div>
+                                        <div class="cm-grid">
+                                            <div class="cm-header-cell"></div>
+                                            <div class="cm-header-cell">Bike</div>
+                                            <div class="cm-header-cell">Car</div>
+
+                                            <div class="cm-row-label">Bike</div>
+                                            <div class="cm-cell cell-tp" id="cm-cell-00">
+                                                <span class="cell-val" id="cm-val-00">0</span>
+                                                <span class="cell-tag">Actual Bike -> Pred Bike</span>
+                                            </div>
+                                            <div class="cm-cell cell-fp" id="cm-cell-01">
+                                                <span class="cell-val" id="cm-val-01">0</span>
+                                                <span class="cell-tag">Actual Bike -> Pred Car</span>
+                                            </div>
+
+                                            <div class="cm-row-label">Car</div>
+                                            <div class="cm-cell cell-fn" id="cm-cell-10">
+                                                <span class="cell-val" id="cm-val-10">0</span>
+                                                <span class="cell-tag">Actual Car -> Pred Bike</span>
+                                            </div>
+                                            <div class="cm-cell cell-tn" id="cm-cell-11">
+                                                <span class="cell-val" id="cm-val-11">0</span>
+                                                <span class="cell-tag">Actual Car -> Pred Car</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Classification Report Table -->
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="file-text"></i> Classification Report</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="report-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Class</th>
+                                                <th>Precision</th>
+                                                <th>Recall</th>
+                                                <th>F1-Score</th>
+                                                <th>Support</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="report-table-body">
+                                            <tr><td colspan="5" class="text-center">Loading Report...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 5: PREDICT ================= -->
+                <section class="tab-pane" id="pane-predict">
+                    <div class="grid-2-col">
+                        <!-- Image Upload & Preview Card -->
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="upload-cloud"></i> Upload Image for Classification</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone" id="drop-zone">
+                                    <input type="file" id="image-input" accept="image/*" class="file-input">
+                                    <div class="drop-content">
+                                        <i data-lucide="image-plus" class="upload-icon"></i>
+                                        <p>Drag & Drop image here, or <span>browse</span></p>
+                                        <small>Supports JPG, PNG, WEBP</small>
+                                    </div>
+                                    <div class="preview-box" id="preview-box" style="display: none;">
+                                        <img id="image-preview" src="" alt="Preview">
+                                    </div>
+                                </div>
+
+                                <div class="action-bar mt-20">
+                                    <button class="btn btn-primary btn-large w-100" id="btn-classify" disabled>
+                                        <i data-lucide="zap"></i> Classify Image
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Result Display Card -->
+                        <div class="card glass">
+                            <div class="card-header">
+                                <h3><i data-lucide="sparkles"></i> Prediction Results</h3>
+                            </div>
+                            <div class="card-body" id="prediction-result-body">
+                                <div class="placeholder-msg">
+                                    <i data-lucide="scan" class="ph-icon"></i>
+                                    <p>Upload an image and click Classify to see AI model prediction</p>
+                                </div>
+
+                                <div class="result-display" id="result-box" style="display: none;">
+                                    <div class="pred-banner" id="pred-banner">
+                                        <span class="pred-title" id="pred-final-title">Prediction: BIKE</span>
+                                        <span class="pred-conf" id="pred-final-conf">Confidence: 97.8%</span>
+                                    </div>
+
+                                    <div class="prob-section mt-24">
+                                        <h4>Class Probabilities</h4>
+                                        <div class="prob-bar-item">
+                                            <div class="prob-lbl">
+                                                <span><i data-lucide="bike"></i> Bike</span>
+                                                <span id="prob-val-bike">0%</span>
+                                            </div>
+                                            <div class="prob-track">
+                                                <div class="prob-fill fill-bike" id="prob-fill-bike" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="prob-bar-item mt-16">
+                                            <div class="prob-lbl">
+                                                <span><i data-lucide="car"></i> Car</span>
+                                                <span id="prob-val-car">0%</span>
+                                            </div>
+                                            <div class="prob-track">
+                                                <div class="prob-fill fill-car" id="prob-fill-car" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prediction History Table -->
+                    <div class="card glass mt-24">
+                        <div class="card-header">
+                            <h3><i data-lucide="history"></i> Prediction History</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Image</th>
+                                            <th>Prediction</th>
+                                            <th>Confidence</th>
+                                            <th>Bike Prob</th>
+                                            <th>Car Prob</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-table-body">
+                                        <tr><td colspan="6" class="text-center">No predictions recorded yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

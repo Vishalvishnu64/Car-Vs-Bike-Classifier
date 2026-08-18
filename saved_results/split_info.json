@@ -1,0 +1,23 @@
+{
+  "random_seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "train_count": 2642,
+  "val_count": 566,
+  "test_count": 567,
+  "train_class_counts": {
+    "Bike": 1400,
+    "Car": 1242
+  },
+  "val_class_counts": {
+    "Bike": 300,
+    "Car": 266
+  },
+  "test_class_counts": {
+    "Bike": 300,
+    "Car": 267
+  }
+}
